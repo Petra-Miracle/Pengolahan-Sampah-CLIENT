@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Data runtime / hasil training (jangan commit model besar atau log lokal)
+WebApp/backend/data/
+*.jsonl
+
+# Model & dataset besar (tambahkan model.pkl secara eksplisit lewat `git add -f` jika memang mau dicommit)
+*.pkl
+dataset/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
