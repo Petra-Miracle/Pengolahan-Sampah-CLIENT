@@ -87,6 +87,17 @@ body {
   margin-top: 12px;
 }
 
+.privacy-notice {
+  background: #eef6ff;
+  border: 1px solid #cfe3fa;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--teks);
+  line-height: 1.4;
+}
+
 .upload-drop {
   display: flex;
   align-items: center;

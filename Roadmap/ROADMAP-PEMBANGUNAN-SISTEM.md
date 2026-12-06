@@ -1,8 +1,12 @@
+2
+
 # Roadmap Pengembangan Sistem Web Klasifikasi Sampah
 
 **Tujuan:** membangun sistem web yang bisa diakses publik, di mana pengguna umum (bukan cuma anggota kelompok) bisa memindai sampah mereka sendiri lewat kamera HP/laptop atau upload foto, lalu langsung mendapat hasil klasifikasi jenisnya secara otomatis.
 
 **Perubahan arah (2026-09-14):** stack web app diganti dari Streamlit menjadi **frontend custom (HTML/CSS/JS) + backend API (FastAPI)**, supaya tampilan lebih bisa dikontrol dan backend bisa dipakai ulang lewat REST API. Skeleton-nya sudah dibangun di `Project-Prototype/WebApp/` — lihat Fase 0.
+
+**Perubahan arah (2026-12-06):** backend dipisah ke repo tersendiri (`Pengolahan-Sampah-BACKEND`, folder `WebApp/backend/` yang lama sudah dihapus dari repo ini) supaya bisa dideploy sebagai **Vercel Function (Python)**. Frontend (`WebApp/frontend/`) tetap di repo ini, dideploy sebagai project Vercel terpisah. Penyimpanan feedback diganti dari file lokal ke **Postgres (Neon, lewat Vercel Marketplace)** karena Vercel Function tidak punya disk persisten; fallback SQLite tetap dipakai untuk development lokal.
 
 ---
 
@@ -30,9 +34,9 @@ Model dilatih sekali di Colab, lalu di-export (`model.pkl` + `label_encoder.pkl`
 
 ## Fase 0 — Fondasi (sudah berjalan)
 
-- [x] Riset landasan teori (15 paper pendukung)
-- [x] Rancang pipeline: preprocessing -> segmentasi -> ekstraksi fitur -> klasifikasi
-- [x] Skeleton web app custom (`WebApp/backend` FastAPI + `WebApp/frontend` HTML/CSS/JS) — alur kamera/upload -> API -> hasil -> feedback sudah jalan end-to-end dengan model **dummy** (lihat `WebApp/backend/model/classifier.py`)
+- [X] Riset landasan teori (15 paper pendukung)
+- [X] Rancang pipeline: preprocessing -> segmentasi -> ekstraksi fitur -> klasifikasi
+- [X] Skeleton web app custom (`WebApp/backend` FastAPI + `WebApp/frontend` HTML/CSS/JS) — alur kamera/upload -> API -> hasil -> feedback sudah jalan end-to-end dengan model **dummy** (lihat `WebApp/backend/model/classifier.py`)
 - [ ] Training model final di Colab
 - [ ] ~~Prototype Streamlit~~ — digantikan skeleton web custom di atas
 
@@ -75,13 +79,13 @@ Model dilatih sekali di Colab, lalu di-export (`model.pkl` + `label_encoder.pkl`
 
 Karena target penggunanya sekarang orang awam (bukan cuma demo internal kelompok), perlu penyesuaian supaya mudah dipakai tanpa penjelasan tambahan. Sebagian sudah ada di skeleton Fase 0, sisanya perlu ditambahkan:
 
-- [x] Instruksi singkat di halaman utama (*"Foto satu jenis sampah dengan latar polos, pastikan pencahayaan cukup"*) — sudah ada di skeleton
-- [x] Tampilkan tingkat keyakinan model (%) di samping hasil klasifikasi — sudah ada di skeleton
-- [x] Tambahkan keterangan singkat tiap kelas beserta warna tempat sampah — sudah ada di skeleton
-- [x] Tombol feedback sederhana *"Apakah hasil ini benar?"* (Ya/Tidak) — sudah ada di skeleton
+- [X] Instruksi singkat di halaman utama (*"Foto satu jenis sampah dengan latar polos, pastikan pencahayaan cukup"*) — sudah ada di skeleton
+- [X] Tampilkan tingkat keyakinan model (%) di samping hasil klasifikasi — sudah ada di skeleton
+- [X] Tambahkan keterangan singkat tiap kelas beserta warna tempat sampah — sudah ada di skeleton
+- [X] Tombol feedback sederhana *"Apakah hasil ini benar?"* (Ya/Tidak) — sudah ada di skeleton
 - [ ] Tampilkan hasil segmentasi (mask) begitu `mask_url` terisi di Fase 2, supaya pengguna paham kenapa hasilnya seperti itu
-- [ ] Tambahkan notice privasi singkat sebelum kamera diaktifkan (foto tidak disimpan permanen / dipakai untuk apa)
-- [ ] Pindahkan penyimpanan feedback dari file lokal (`feedback.jsonl`) ke penyimpanan persisten (database ringan atau Google Sheets API) supaya data tidak hilang tiap redeploy backend
+- [X] Tambahkan notice privasi singkat sebelum kamera diaktifkan (foto tidak disimpan permanen / dipakai untuk apa) — sudah ditambahkan di `panel-camera` (`index.html`)
+- [X] Pindahkan penyimpanan feedback dari file lokal (`feedback.jsonl`) ke penyimpanan persisten (database ringan atau Google Sheets API) supaya data tidak hilang tiap redeploy backend — sudah diganti ke SQLite (`feedback.db`), lokasi file diatur lewat env var `FEEDBACK_DB_PATH` supaya bisa diarahkan ke volume/disk persisten platform deploy
 - [ ] Cek tampilan di layar HP asli (bukan cuma DevTools responsive mode) — Android Chrome dan iOS Safari, karena akses kamera browser sering berbeda perilaku di keduanya
 
 **Deliverable:** antarmuka yang bisa dipakai orang awam tanpa perlu dijelaskan dulu, feedback tersimpan aman
@@ -104,10 +108,11 @@ Karena target penggunanya sekarang orang awam (bukan cuma demo internal kelompok
 
 **Tujuan:** sistem bisa diakses lewat link, tanpa pengguna perlu install apa pun.
 
-- [ ] Push seluruh project (`WebApp/`) ke repository GitHub
-- [ ] Deploy backend (FastAPI) ke layanan gratis yang mendukung Python (mis. **Render** atau **Railway**) — pastikan HTTPS aktif
-- [ ] Deploy frontend (statis) ke **GitHub Pages** / **Netlify**, arahkan `config.js` ke URL backend yang sudah live
-- [ ] Batasi `allow_origins` CORS di backend ke domain frontend yang sudah live (bukan wildcard `*` seperti di skeleton)
+- [X] Siapkan backend sebagai repo tersendiri (`Pengolahan-Sampah-BACKEND`) dengan struktur file & entrypoint (`main.py`) yang dikenali otomatis oleh Vercel (zero-config Python Function) — tinggal push ke GitHub baru & import di dashboard Vercel
+- [ ] Push repo backend (`Pengolahan-Sampah-BACKEND`) ke GitHub (repo baru), import ke **Vercel** sebagai project terpisah
+- [ ] Pasang integrasi **Neon** (Postgres) lewat Vercel Marketplace di project backend, supaya `DATABASE_URL` otomatis terisi dan feedback tersimpan permanen
+- [ ] Push seluruh project (`WebApp/`) ke repository GitHub (`Prototype-Image-Processing`), import folder `WebApp/frontend` sebagai project **Vercel** terpisah, arahkan `config.js` ke URL backend yang sudah live
+- [X] Batasi `allow_origins` CORS di backend ke domain frontend yang sudah live (bukan wildcard `*` seperti di skeleton) — mekanismenya sudah siap lewat env var `ALLOWED_ORIGINS` (lihat README repo backend), tinggal diisi domain frontend asli (URL Vercel frontend) begitu sudah live
 - [ ] Uji akses dari berbagai perangkat (laptop, HP Android, HP iOS) dan browser (Chrome, Safari, Firefox) — khususnya izin kamera lewat HTTPS
 - [ ] (Opsional) buat QR code yang mengarah ke link web app, supaya gampang diakses saat presentasi/sidang
 
@@ -137,40 +142,40 @@ Karena target penggunanya sekarang orang awam (bukan cuma demo internal kelompok
 
 ## Tech Stack
 
-| Komponen | Tools |
-|---|---|
-| Ekstraksi fitur | OpenCV, scikit-image |
-| Model klasifikasi | scikit-learn (KNN, SVM, Random Forest) |
-| Backend API | FastAPI (Python) |
-| Frontend | HTML, CSS, JavaScript (vanilla, tanpa framework) |
-| Deployment backend | Render / Railway (mendukung Python + HTTPS gratis) |
-| Deployment frontend | GitHub Pages / Netlify |
-| Version control | Git + GitHub |
+| Komponen            | Tools                                              |
+| ------------------- | -------------------------------------------------- |
+| Ekstraksi fitur     | OpenCV, scikit-image                               |
+| Model klasifikasi   | scikit-learn (KNN, SVM, Random Forest)             |
+| Backend API         | FastAPI (Python)                                   |
+| Frontend            | HTML, CSS, JavaScript (vanilla, tanpa framework)   |
+| Deployment backend  | Render / Railway (mendukung Python + HTTPS gratis) |
+| Deployment frontend | GitHub Pages / Netlify                             |
+| Version control     | Git + GitHub                                       |
 
 ---
 
 ## Risiko & Mitigasi
 
-| Risiko | Mitigasi |
-|---|---|
-| Background bervariasi di dunia nyata (beda dari dataset training) | Beri instruksi jelas soal latar polos; uji dengan banyak kondisi background; augmentasi data saat training |
-| Akurasi turun saat dipakai pengguna asli dibanding saat training | Kumpulkan data dari hasil uji coba nyata (Fase 4), tetapkan target kuantitatif, retrain model bila perlu |
-| Kualitas kamera pengguna bervariasi (resolusi, fokus) | Pastikan tahap resize/normalize di awal pipeline cukup toleran |
-| Fungsi ekstraksi fitur di backend berbeda dari Colab | Tulis test otomatis pembanding output, jangan hanya salin manual (Fase 2) |
-| Data feedback hilang karena disimpan di filesystem ephemeral saat deploy | Pindahkan ke penyimpanan persisten sebelum Fase 5 (Fase 3) |
-| Frontend & backend di-deploy terpisah, rawan salah konfigurasi CORS/URL | Checklist eksplisit di Fase 5: update `config.js` dan `allow_origins` sebelum dianggap selesai |
-| Koneksi internet lambat saat presentasi | Siapkan versi lokal (frontend + backend) + video demo sebagai cadangan |
+| Risiko                                                                   | Mitigasi                                                                                                   |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Background bervariasi di dunia nyata (beda dari dataset training)        | Beri instruksi jelas soal latar polos; uji dengan banyak kondisi background; augmentasi data saat training |
+| Akurasi turun saat dipakai pengguna asli dibanding saat training         | Kumpulkan data dari hasil uji coba nyata (Fase 4), tetapkan target kuantitatif, retrain model bila perlu   |
+| Kualitas kamera pengguna bervariasi (resolusi, fokus)                    | Pastikan tahap resize/normalize di awal pipeline cukup toleran                                             |
+| Fungsi ekstraksi fitur di backend berbeda dari Colab                     | Tulis test otomatis pembanding output, jangan hanya salin manual (Fase 2)                                  |
+| Data feedback hilang karena disimpan di filesystem ephemeral saat deploy | Sudah dipindahkan ke Postgres (Neon) lewat `DATABASE_URL`, wajib dipasang saat deploy backend ke Vercel (Fase 3/5) |
+| Frontend & backend di-deploy terpisah, rawan salah konfigurasi CORS/URL  | Checklist eksplisit di Fase 5: update`config.js` dan `allow_origins` sebelum dianggap selesai          |
+| Koneksi internet lambat saat presentasi                                  | Siapkan versi lokal (frontend + backend) + video demo sebagai cadangan                                     |
 
 ---
 
 ## Timeline Ringkas
 
-| Minggu | Fase | Fokus |
-|---|---|---|
-| — | Fase 0 | Skeleton web app custom (selesai) |
-| 1-2 | Fase 1 | Dataset & training model |
-| 2-3 | Fase 2 | Pasang model asli ke backend API |
-| 3-4 | Fase 3 | UX untuk pengguna umum + feedback persisten |
-| 4 | Fase 4 | Pengujian dengan target akurasi kuantitatif |
-| 5 | Fase 5 | Deployment (backend + frontend terpisah) |
-| 5-6 | Fase 6 | Dokumentasi & presentasi |
+| Minggu | Fase   | Fokus                                       |
+| ------ | ------ | ------------------------------------------- |
+| —     | Fase 0 | Skeleton web app custom (selesai)           |
+| 1-2    | Fase 1 | Dataset & training model                    |
+| 2-3    | Fase 2 | Pasang model asli ke backend API            |
+| 3-4    | Fase 3 | UX untuk pengguna umum + feedback persisten |
+| 4      | Fase 4 | Pengujian dengan target akurasi kuantitatif |
+| 5      | Fase 5 | Deployment (backend + frontend terpisah)    |
+| 5-6    | Fase 6 | Dokumentasi & presentasi                    |
