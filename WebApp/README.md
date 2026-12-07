@@ -55,7 +55,7 @@ diarahkan ke `http://localhost:8000` secara default, dan backend
 
 ## Status implementasi vs rencana production
 
-- [x] Backend: CORS dibatasi lewat `ALLOWED_ORIGINS` (bukan wildcard `*`) -- lihat repo backend.
-- [x] Backend: feedback disimpan permanen di Postgres (Neon, lewat `DATABASE_URL`) ketika dideploy ke Vercel, fallback SQLite untuk dev lokal -- lihat repo backend.
-- [x] Frontend: notice privasi singkat sudah ditambahkan di atas tombol "Aktifkan Kamera" (lihat `panel-camera` di `index.html`).
+- [X] Backend: CORS dibatasi lewat `ALLOWED_ORIGINS` (bukan wildcard `*`) -- lihat repo backend.
+- [X] Backend: feedback disimpan permanen di Postgres (Neon, lewat `DATABASE_URL`) ketika dideploy ke Vercel, fallback SQLite untuk dev lokal -- lihat repo backend.
+- [X] Frontend: notice privasi singkat sudah ditambahkan di atas tombol "Aktifkan Kamera" (lihat `panel-camera` di `index.html`).
 - [ ] Deployment: **belum dieksekusi** -- backend sudah disiapkan di repo `Pengolahan-Sampah-BACKEND` (siap dihubungkan ke GitHub + Vercel), frontend di repo ini siap di-deploy sebagai project Vercel terpisah. Langkah deploy aktual (buat repo GitHub baru untuk backend, import ke Vercel, pasang integrasi Neon) masih perlu dieksekusi oleh kelompok karena menyangkut akun pribadi.
